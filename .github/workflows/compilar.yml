@@ -1,0 +1,30 @@
+name: Compilar Celestial
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o celestial.zip
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+      - run: cmake --build build --parallel 3
+      - run: bash instalador-mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Celestial-Mac
+          path: Celestial-Instalador-Mac.pkg
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: 7z x -y celestial.zip
+      - run: cmake -B build -A x64
+      - run: cmake --build build --config Release --parallel 3
+      - run: choco install innosetup -y
+      - run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" instalador-windows.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Celestial-Windows
+          path: Celestial-Instalador-Windows.exe
